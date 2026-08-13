@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WebEntreprise — On construit le site que vous imaginez</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0F2436;
+    --bg-alt:#0A1B29;
+    --panel:#132C40;
+    --ink:#EAF2F5;
+    --line:#6FA8C2;
+    --line-dim:rgba(111,168,194,0.28);
+    --accent:#E0A458;
+    --accent-ink:#1A1206;
+    --accent-2:#7CC49B;
+    --muted:#8AA2B2;
+    --radius:2px;
+    --display:'Space Grotesk', sans-serif;
+    --body:'Inter', sans-serif;
+    --mono:'IBM Plex Mono', monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--body);
+    line-height:1.5;
+    background-image:
+      linear-gradient(var(--line-dim) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line-dim) 1px, transparent 1px);
+    background-size:48px 48px;
+    background-position:-1px -1px;
+  }
+  a{color:inherit;}
+  img,svg{display:block; max-width:100%;}
+  .wrap{max-width:1120px; margin:0 auto; padding:0 28px;}
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:12.5px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--line);
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:18px; height:1px;
+    background:var(--line);
+    display:inline-block;
+  }
+  h1,h2,h3{font-family:var(--display); font-weight:600; letter-spacing:-0.01em;}
+
+  /* ---------- HEADER ---------- */
+  header{
+    position:sticky; top:0; z-index:50;
+    background:rgba(15,36,54,0.86);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line-dim);
+  }
+  .nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 0;
+  }
+  .logo{
+    font-family:var(--display); font-weight:700; font-size:19px;
+    display:flex; align-items:baseline; gap:8px;
+  }
+  .logo span{color:var(--accent); font-family:var(--mono); font-weight:500; font-size:12px;}
+  .nav-links{display:flex; gap:32px; font-size:14.5px; color:var(--muted);}
+  .nav-links a{transition:color .2s;}
+  .nav-links a:hover{color:var(--ink);}
+  .btn{
+    font-family:var(--mono);
+    font-size:13px;
+    letter-spacing:0.03em;
+    padding:11px 20px;
+    border-radius:var(--radius);
+    border:1px solid var(--accent);
+    color:var(--accent-ink);
+    background:var(--accent);
+    cursor:pointer;
+    transition:transform .15s ease, box-shadow .15s ease;
+    text-decoration:none;
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  .btn:hover{transform:translateY(-1px); box-shadow:0 6px 20px -6px rgba(224,164,88,0.55);}
+  .btn:focus-visible, a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible{
+    outline:2px solid var(--accent-2); outline-offset:2px;
+  }
+  .btn-ghost{
+    background:transparent; color:var(--line); border:1px solid var(--line-dim);
+  }
+  .btn-ghost:hover{border-color:var(--line); box-shadow:none;}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    padding:96px 0 72px;
+    display:grid; grid-template-columns:1.05fr 0.95fr; gap:56px; align-items:center;
+  }
+  .hero h1{
+    font-size:clamp(34px, 4.6vw, 54px);
+    line-height:1.06;
+    margin:20px 0 22px;
+  }
+  .hero h1 em{
+    font-style:normal; color:var(--accent);
+    text-decoration:underline; text-decoration-color:var(--line-dim); text-decoration-thickness:2px; text-underline-offset:6px;
+  }
+  .hero p.lede{
+    font-size:17.5px; color:var(--muted); max-width:46ch; margin-bottom:32px;
+  }
+  .hero-cta{display:flex; gap:14px; flex-wrap:wrap; margin-bottom:38px;}
+  .hero-meta{
+    display:flex; gap:28px; font-family:var(--mono); font-size:12.5px; color:var(--muted);
+    border-top:1px solid var(--line-dim); padding-top:18px;
+  }
+  .hero-meta b{color:var(--ink); font-weight:500;}
+
+  /* blueprint illustration */
+  .plan{
+    position:relative;
+    background:var(--bg-alt);
+    border:1px solid var(--line-dim);
+    border-radius:var(--radius);
+    padding:22px;
+    aspect-ratio:4/3.1;
+  }
+  .plan .tag{
+    position:absolute; top:14px; right:16px;
+    font-family:var(--mono); font-size:11px; color:var(--line); letter-spacing:0.08em;
+  }
+  .plan svg{width:100%; height:100%;}
+  .draw{
+    fill:none; stroke:var(--line); stroke-width:1.4;
+    stroke-dasharray:900; stroke-dashoffset:900;
+    animation:draw 3.4s ease forwards;
+  }
+  .fillbox{
+    fill:var(--accent); opacity:0;
+    animation:appear .6s ease forwards;
+  }
+  .fillbox.alt{fill:var(--accent-2);}
+  @keyframes draw{ to{stroke-dashoffset:0;} }
+  @keyframes appear{ to{opacity:0.9;} }
+  .d1{animation-delay:.1s} .d2{animation-delay:.5s} .d3{animation-delay:.9s} .d4{animation-delay:1.3s} .d5{animation-delay:1.7s}
+  .f1{animation-delay:2.3s} .f2{animation-delay:2.55s} .f3{animation-delay:2.8s}
+
+  @media (prefers-reduced-motion: reduce){
+    .draw{animation:none; stroke-dashoffset:0;}
+    .fillbox{animation:none; opacity:0.9;}
+  }
+
+  /* ---------- SPOTLIGHT (effet curseur) ---------- */
+  .spot-zone{position:relative; overflow:hidden;}
+  .spot-zone::before{
+    content:"";
+    position:absolute; inset:0; pointer-events:none; z-index:1;
+    background:radial-gradient(280px circle at var(--mx,50%) var(--my,50%), rgba(224,164,88,0.16), transparent 70%);
+    opacity:0; transition:opacity .25s ease;
+  }
+  .spot-zone.spot-active::before{opacity:1;}
+  .spot-zone > *{position:relative; z-index:2;}
+
+  /* ---------- REVEAL AU SCROLL ---------- */
+  .reveal{
+    opacity:0; transform:translateY(22px);
+    transition:opacity .7s ease, transform .7s ease;
+  }
+  .reveal.in-view{opacity:1; transform:translateY(0);}
+  @media (prefers-reduced-motion: reduce){
+    .reveal{opacity:1; transform:none; transition:none;}
+  }
+
+  /* ---------- SECTION SHARED ---------- */
+  section{padding:88px 0;}
+  .section-head{max-width:640px; margin-bottom:52px;}
+  .section-head h2{font-size:clamp(26px,3vw,36px); margin:16px 0 14px;}
+  .section-head p{color:var(--muted); font-size:16px;}
+
+  /* ---------- STEPS ---------- */
+  .steps{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:1px;
+    background:var(--line-dim);
+    border:1px solid var(--line-dim);
+  }
+  .step{background:var(--bg); padding:32px 28px;}
+  .step .num{
+    font-family:var(--mono); color:var(--accent); font-size:13px; margin-bottom:18px; display:block;
+  }
+  .step h3{font-size:19px; margin-bottom:10px;}
+  .step p{color:var(--muted); font-size:14.5px;}
+
+  /* ---------- SECTORS ---------- */
+  .sectors{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:14px;
+  }
+  .sector{
+    border:1px solid var(--line-dim);
+    padding:20px 18px;
+    border-radius:var(--radius);
+    transition:border-color .2s, transform .2s;
+  }
+  .sector:hover{border-color:var(--line); transform:translateY(-2px);}
+  .sector .ico{font-family:var(--mono); color:var(--line); font-size:11px; margin-bottom:14px; letter-spacing:0.06em;}
+  .sector h4{font-family:var(--display); font-size:16.5px; font-weight:600; margin-bottom:6px;}
+  .sector p{color:var(--muted); font-size:13.5px;}
+
+  /* ---------- ÉQUIPE ---------- */
+  .team{display:grid; grid-template-columns:repeat(2,1fr); gap:20px;}
+  .member{
+    border:1px solid var(--line-dim);
+    border-radius:var(--radius);
+    padding:30px 28px;
+    background:var(--bg-alt);
+    transition:border-color .2s, transform .2s;
+  }
+  .member:hover{border-color:var(--accent); transform:translateY(-3px);}
+  .member .avatar{
+    width:52px; height:52px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--display); font-weight:700; font-size:18px;
+    background:var(--accent); color:var(--accent-ink);
+    margin-bottom:18px;
+  }
+  .member:nth-child(2) .avatar{background:var(--accent-2);}
+  .member h4{font-size:18px; margin-bottom:4px;}
+  .member .role{font-family:var(--mono); font-size:12px; color:var(--line); letter-spacing:0.05em; text-transform:uppercase; margin-bottom:12px; display:block;}
+  .member p{color:var(--muted); font-size:14px;}
+
+  .contact-block{
+    margin-top:24px;
+    border:1px solid var(--line-dim);
+    border-radius:var(--radius);
+    padding:24px 28px;
+    background:var(--bg-alt);
+  }
+  .contact-block .role{
+    font-family:var(--mono); font-size:12px; color:var(--line);
+    letter-spacing:0.05em; text-transform:uppercase; margin-bottom:12px; display:block;
+  }
+  .contact-block p{color:var(--muted); font-size:14px; margin-bottom:6px;}
+  .contact-block a{color:var(--accent); text-decoration:none;}
+  .contact-block a:hover{text-decoration:underline;}
+
+  /* ---------- FORM (le "bon de commande") ---------- */
+  .order{
+    background:var(--panel);
+    border:1px solid var(--line-dim);
+    border-radius:var(--radius);
+    padding:44px;
+    position:relative;
+    overflow:hidden;
+  }
+  .order::before{
+    content:"";
+    position:absolute; left:0; top:0; bottom:0; width:0;
+    border-left:2px dashed var(--line-dim);
+  }
+  .order-head{
+    display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:18px;
+    border-bottom:1px solid var(--line-dim); padding-bottom:24px; margin-bottom:32px;
+  }
+  .order-head h2{font-size:26px; margin-bottom:8px;}
+  .order-head p{color:var(--muted); font-size:14.5px; max-width:44ch;}
+  .ticket{
+    font-family:var(--mono); font-size:12.5px; color:var(--accent);
+    border:1px solid var(--accent); border-radius:var(--radius);
+    padding:8px 12px; text-align:right; white-space:nowrap;
+  }
+  .ticket span{display:block; color:var(--muted); font-size:10.5px; margin-bottom:3px; letter-spacing:0.08em;}
+
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:22px;}
+  .field{margin-bottom:22px;}
+  .field.full{grid-column:1/-1;}
+  label{
+    display:block; font-family:var(--mono); font-size:12px; letter-spacing:0.05em;
+    color:var(--line); margin-bottom:9px; text-transform:uppercase;
+  }
+  input[type=text], input[type=email], input[type=tel], select, textarea{
+    width:100%;
+    background:var(--bg-alt);
+    border:1px solid var(--line-dim);
+    color:var(--ink);
+    font-family:var(--body);
+    font-size:15px;
+    padding:13px 14px;
+    border-radius:var(--radius);
+  }
+  input::placeholder, textarea::placeholder{color:#4E6577;}
+  textarea{resize:vertical; min-height:96px;}
+  fieldset{border:none; margin-bottom:22px;}
+  fieldset legend{
+    font-family:var(--mono); font-size:12px; letter-spacing:0.05em; text-transform:uppercase;
+    color:var(--line); margin-bottom:11px; padding:0;
+  }
+  .chips{display:flex; flex-wrap:wrap; gap:10px;}
+  .chip{
+    position:relative;
+  }
+  .chip input{position:absolute; opacity:0; inset:0; cursor:pointer;}
+  .chip span{
+    display:inline-block; padding:9px 15px; font-size:13.5px;
+    border:1px solid var(--line-dim); border-radius:20px; color:var(--muted);
+    transition:all .15s;
+  }
+  .chip input:checked + span{
+    background:var(--accent); border-color:var(--accent); color:var(--accent-ink); font-weight:500;
+  }
+  .chip input:focus-visible + span{outline:2px solid var(--accent-2); outline-offset:2px;}
+
+  .order-submit{
+    display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap;
+    margin-top:12px; padding-top:24px; border-top:1px solid var(--line-dim);
+  }
+  .order-submit .hint{font-size:12.5px; color:var(--muted); max-width:36ch;}
+  button.submit{
+    font-family:var(--mono); font-size:14px; letter-spacing:0.04em;
+    padding:15px 26px; background:var(--accent); color:var(--accent-ink);
+    border:none; border-radius:var(--radius); cursor:pointer;
+    transition:transform .15s, box-shadow .15s;
+  }
+  button.submit:hover{transform:translateY(-1px); box-shadow:0 8px 24px -8px rgba(224,164,88,0.55);}
+
+  .confirm{
+    display:none;
+    border:1px solid var(--accent-2);
+    background:rgba(124,196,155,0.08);
+    border-radius:var(--radius);
+    padding:28px 32px;
+    margin-top:28px;
+  }
+  .confirm.show{display:block;}
+  .confirm .eyebrow{color:var(--accent-2);}
+  .confirm .eyebrow::before{background:var(--accent-2);}
+  .confirm h3{font-size:19px; margin:12px 0 8px;}
+  .confirm p{color:var(--muted); font-size:14.5px;}
+  .confirm dl{margin-top:16px; font-size:13.5px; display:grid; grid-template-columns:auto 1fr; gap:6px 18px;}
+  .confirm dt{color:var(--line); font-family:var(--mono); font-size:11.5px; text-transform:uppercase; align-self:start; padding-top:2px;}
+  .confirm dd{color:var(--ink);}
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    border-top:1px solid var(--line-dim);
+    padding:40px 0;
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;
+  }
+  footer p{color:var(--muted); font-size:13px;}
+  footer .logo{font-size:16px;}
+
+  @media (max-width:860px){
+    .hero{grid-template-columns:1fr; padding-top:56px;}
+    .hero-meta{flex-wrap:wrap; row-gap:10px;}
+    .nav-links{display:none;}
+    .steps{grid-template-columns:1fr;}
+    .sectors{grid-template-columns:repeat(2,1fr);}
+    .grid2{grid-template-columns:1fr;}
+    .order{padding:28px 22px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <div class="logo">WebEntreprise <span>// N°1</span></div>
+    <nav class="nav-links">
+      <a href="#etapes">Comment ça marche</a>
+      <a href="#secteurs">Pour qui</a>
+      <a href="#commande">La commande</a>
+    </nav>
+    <a href="#commande" class="btn">Passer commande</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap spot-zone" id="heroSpot">
+    <div>
+      <div class="eyebrow">Pour les entreprises sans site web</div>
+      <h1>Décrivez le site de <em>vos rêves</em>. On le construit, plan par plan.</h1>
+      <p class="lede">Pas de jargon technique, pas de devis à rallonge. Vous remplissez un bon de commande simple, on prend en charge la conception, la construction et la mise en ligne de votre site.</p>
+      <div class="hero-cta">
+        <a href="#commande" class="btn">Remplir le bon de commande</a>
+        <a href="#etapes" class="btn btn-ghost">Voir comment ça marche</a>
+      </div>
+      <div class="hero-meta">
+        <div><b>1 formulaire</b> à remplir</div>
+        <div><b>3 étapes</b> de construction</div>
+        <div><b>0</b> compétence technique requise</div>
+      </div>
+    </div>
+
+    <div class="plan">
+      <span class="tag">PLAN — 01</span>
+      <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+        <rect x="20" y="20" width="360" height="260" class="draw d1"/>
+        <line x1="20" y1="70" x2="380" y2="70" class="draw d1"/>
+        <rect x="38" y="36" width="70" height="18" rx="2" class="draw d2"/>
+        <circle cx="330" cy="45" r="10" class="draw d2"/>
+        <circle cx="356" cy="45" r="10" class="draw d2"/>
+        <rect x="38" y="92" width="150" height="90" class="draw d3"/>
+        <rect x="200" y="92" width="180" height="42" class="draw d4"/>
+        <rect x="200" y="140" width="180" height="42" class="draw d4"/>
+        <line x1="38" y1="205" x2="380" y2="205" class="draw d5"/>
+        <rect x="38" y="220" width="104" height="40" class="draw d5"/>
+        <rect x="150" y="220" width="104" height="40" class="draw d5"/>
+        <rect x="262" y="220" width="118" height="40" class="draw d5"/>
+
+        <rect x="38" y="92" width="150" height="90" class="fillbox f1"/>
+        <rect x="200" y="92" width="180" height="42" class="fillbox f2 alt"/>
+        <rect x="38" y="36" width="70" height="18" rx="2" class="fillbox f3"/>
+      </svg>
+    </div>
+  </section>
+
+  <section id="etapes" class="wrap reveal">
+    <div class="section-head">
+      <div class="eyebrow">Le processus</div>
+      <h2>Trois étapes, du croquis à la mise en ligne</h2>
+      <p>Chaque commande suit le même chantier, dans le même ordre — pour que vous sachiez toujours où en est votre site.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <span class="num">ÉTAPE 01</span>
+        <h3>Vous décrivez</h3>
+        <p>Votre activité, le style que vous aimez, les pages dont vous avez besoin. Cinq minutes suffisent.</p>
+      </div>
+      <div class="step">
+        <span class="num">ÉTAPE 02</span>
+        <h3>On dessine le plan</h3>
+        <p>Notre équipe transforme votre description en maquette, puis vous l'envoie pour validation avant de construire.</p>
+      </div>
+      <div class="step">
+        <span class="num">ÉTAPE 03</span>
+        <h3>On construit et on livre</h3>
+        <p>Le site est développé, testé, puis mis en ligne à votre nom. Vous récupérez les clés.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="secteurs" class="wrap reveal">
+    <div class="section-head">
+      <div class="eyebrow">Déjà construits</div>
+      <h2>Un site pour chaque métier</h2>
+      <p>Quelques exemples de commerces qu'on a fait passer du "pas de site" au "site en ligne".</p>
+    </div>
+    <div class="sectors">
+      <div class="sector"><div class="ico">RESTAURATION</div><h4>Restaurants & traiteurs</h4><p>Menu, réservation, horaires à jour.</p></div>
+      <div class="sector"><div class="ico">ARTISANAT</div><h4>Artisans & commerçants</h4><p>Galerie de réalisations, prise de contact.</p></div>
+      <div class="sector"><div class="ico">SANTÉ & SOIN</div><h4>Cabinets & instituts</h4><p>Prise de rendez-vous, présentation des soins.</p></div>
+      <div class="sector"><div class="ico">SERVICES</div><h4>Artisans du bâtiment</h4><p>Devis en ligne, portfolio de chantiers.</p></div>
+    </div>
+  </section>
+
+  <section id="equipe" class="wrap reveal">
+    <div class="section-head">
+      <div class="eyebrow">L'équipe</div>
+      <h2>Les deux personnes derrière chaque commande</h2>
+      <p>Pas de standard téléphonique, pas d'intermédiaire — vous parlez directement à celui qui construit votre site.</p>
+    </div>
+    <div class="team">
+      <div class="member">
+        <div class="avatar">J</div>
+        <h4>Jordan</h4>
+        <span class="role">Conception & design</span>
+        <p>Transforme votre description en plan visuel : structure des pages, style, parcours du visiteur.</p>
+      </div>
+      <div class="member">
+        <div class="avatar">S</div>
+        <h4>Sébastien</h4>
+        <span class="role">Développement & mise en ligne</span>
+        <p>Construit le site à partir du plan validé, le teste, puis le met en ligne à votre nom.</p>
+      </div>
+    </div>
+    <div class="contact-block">
+      <span class="role">Nous contacter</span>
+      <p>E-mail : <a href="mailto:wwebentreprise-agency@gmail.com">wwebentreprise-agency@gmail.com</a></p>
+      <p>Téléphone : <a href="tel:+33765296172">07 65 29 61 72</a></p>
+      <p>Instagram : <a href="https://instagram.com/webentreprise-agency" target="_blank" rel="noopener">@webentreprise-agency</a></p>
+      <p>TikTok : <a href="https://tiktok.com/@webentreprise-agency" target="_blank" rel="noopener">@webentreprise-agency</a></p>
+    </div>
+  </section>
+
+  <section id="commande" class="wrap reveal">
+    <div class="order">
+      <div class="order-head">
+        <div>
+          <div class="eyebrow">Bon de commande</div>
+          <h2>Parlez-nous de votre entreprise</h2>
+          <p>Plus vous êtes précis, plus le premier plan qu'on vous enverra vous ressemblera.</p>
+        </div>
+        <div class="ticket"><span>Commande N°</span>#AW-2026-014</div>
+      </div>
+
+      <form id="orderForm">
+        <div class="grid2">
+          <div class="field">
+            <label for="entreprise">Nom de l'entreprise</label>
+            <input type="text" id="entreprise" name="entreprise" placeholder="Ex. Boulangerie Martin" required>
+          </div>
+          <div class="field">
+            <label for="secteur">Secteur d'activité</label>
+            <input type="text" id="secteur" name="secteur" placeholder="Ex. Boulangerie artisanale" required>
+          </div>
+        </div>
+
+        <fieldset>
+          <legend>Pages souhaitées</legend>
+          <div class="chips">
+            <label class="chip"><input type="checkbox" name="pages" value="Accueil"><span>Accueil</span></label>
+            <label class="chip"><input type="checkbox" name="pages" value="À propos"><span>À propos</span></label>
+            <label class="chip"><input type="checkbox" name="pages" value="Services"><span>Services / Menu</span></label>
+            <label class="chip"><input type="checkbox" name="pages" value="Galerie"><span>Galerie photos</span></label>
+            <label class="chip"><input type="checkbox" name="pages" value="Avis"><span>Avis clients</span></label>
+            <label class="chip"><input type="checkbox" name="pages" value="Réservation"><span>Réservation / RDV</span></label>
+            <label class="chip"><input type="checkbox" name="pages" value="Contact"><span>Contact</span></label>
+          </div>
+        </fieldset>
+
+        <div class="grid2">
+          <div class="field">
+            <label for="style">Style visuel souhaité</label>
+            <select id="style" name="style">
+              <option>Chaleureux et artisanal</option>
+              <option>Épuré et moderne</option>
+              <option>Élégant et haut de gamme</option>
+              <option>Coloré et dynamique</option>
+              <option>Je ne sais pas encore</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="budget">Budget approximatif</label>
+            <select id="budget" name="budget">
+              <option>Moins de 500 €</option>
+              <option>500 € – 1 500 €</option>
+              <option>1 500 € – 3 000 €</option>
+              <option>À discuter</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field full">
+          <label for="reve">Décrivez le site de vos rêves</label>
+          <textarea id="reve" name="reve" placeholder="Ex. Je veux que les clients voient nos pains du jour, puissent commander en ligne et lire les avis de nos habitués."></textarea>
+        </div>
+
+        <div class="grid2">
+          <div class="field">
+            <label for="nom">Votre nom</label>
+            <input type="text" id="nom" name="nom" required>
+          </div>
+          <div class="field">
+            <label for="email">E-mail</label>
+            <input type="email" id="email" name="email" required>
+          </div>
+        </div>
+
+        <div class="order-submit">
+          <p class="hint">En envoyant ce bon de commande, vous recevrez une première proposition de plan sous 48 h.</p>
+          <button type="submit" class="submit">Envoyer la commande →</button>
+        </div>
+      </form>
+
+      <div class="confirm" id="confirmBox">
+        <div class="eyebrow">Commande reçue</div>
+        <h3>Merci, on se met au plan.</h3>
+        <p>Voici un récapitulatif de ce que vous nous avez envoyé — vous recevrez une réponse par e-mail sous 48 h.</p>
+        <dl id="confirmDetails"></dl>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <div class="logo">WebEntreprise</div>
+  <p>Un plan, un chantier, un site — construit sur mesure.</p>
+</footer>
+
+<script>
+  const form = document.getElementById('orderForm');
+  const confirmBox = document.getElementById('confirmBox');
+  const confirmDetails = document.getElementById('confirmDetails');
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    const data = new FormData(form);
+    const pages = data.getAll('pages');
+
+    const entries = [
+      ['Entreprise', data.get('entreprise') || '—'],
+      ['Secteur', data.get('secteur') || '—'],
+      ['Pages', pages.length ? pages.join(', ') : 'Non précisé'],
+      ['Style', data.get('style') || '—'],
+      ['Budget', data.get('budget') || '—'],
+      ['Contact', (data.get('nom') || '—') + ' · ' + (data.get('email') || '—')],
+    ];
+
+    confirmDetails.innerHTML = entries.map(function(pair){
+      return '<dt>' + pair[0] + '</dt><dd>' + pair[1] + '</dd>';
+    }).join('');
+
+    confirmBox.classList.add('show');
+    confirmBox.scrollIntoView({behavior:'smooth', block:'center'});
+    form.reset();
+  });
+</script>
+
+</body>
+</html>
